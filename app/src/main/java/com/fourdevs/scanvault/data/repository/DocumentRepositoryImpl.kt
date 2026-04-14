@@ -21,6 +21,8 @@ class DocumentRepositoryImpl @Inject constructor(
 
     override fun filter(category: String): Flow<List<Document>> = dao.filterByCategory(category).map { it.map { d -> d.toDomain() } }
 
+    override fun sort(sortBy: String): Flow<List<Document>> = dao.sort(sortBy).map { it.map { d -> d.toDomain() } }
+
     override suspend fun insert(document: Document): AppResult<Unit> = dbCall { dao.insert(document.toEntity()) }
 
     override suspend fun update(document: Document): AppResult<Unit> = dbCall { dao.update(document.toEntity()) }
