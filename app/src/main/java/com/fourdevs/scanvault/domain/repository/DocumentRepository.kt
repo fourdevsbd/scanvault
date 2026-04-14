@@ -8,6 +8,7 @@ interface DocumentRepository {
     fun observeDocuments(): Flow<List<Document>>
     fun search(query: String): Flow<List<Document>>
     fun filter(category: String): Flow<List<Document>>
+    fun sort(sortBy: String): Flow<List<Document>>
     suspend fun insert(document: Document): AppResult<Unit>
     suspend fun update(document: Document): AppResult<Unit>
     suspend fun delete(document: Document): AppResult<Unit>

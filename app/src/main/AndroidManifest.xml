@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -8,7 +9,8 @@
         android:icon="@mipmap/ic_launcher"
         android:label="ScanVault"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ScanVault">
+        android:theme="@style/Theme.ScanVault"
+        tools:targetApi="36">
         <activity
             android:name=".MainActivity"
             android:exported="true">
