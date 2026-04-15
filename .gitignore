@@ -1,0 +1,105 @@
+# Built application files
+*.apk
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+release/
+
+# Gradle files
+.gradle/
+build/
+gradle-app.setting
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log files
+*.log
+
+# Android Studio generated files and folders
+.idea/
+.externalNativeBuild/
+.cxx/
+captures/
+*.iml
+*.iws
+*.ipr
+out/
+androidx_compose_multiplatform/
+
+# Keystore files
+*.jks
+*.keystore
+
+# Firebase / Google Services
+google-services.json
+GoogleService-Info.plist
+
+# Crashlytics
+com_crashlytics_export_strings.xml
+crashlytics.properties
+crashlytics-build.properties
+fabric.properties
+
+# Secrets / signing config
+secrets.properties
+signing.properties
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# IntelliJ / IDEA
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/vcs.xml
+.idea/gradle.xml
+.idea/assetWizardSettings.xml
+.idea/dictionaries
+.idea/jarRepositories.xml
+.idea/navEditor.xml
+.idea/compiler.xml
+.idea/gradle.xml
+.idea/kotlinc.xml
+.idea/misc.xml
+.idea/runConfigurations.xml
+.idea/scopes/
+.idea/codeStyles/
+.idea/inspectionProfiles/
+
+# Visual Studio Code
+.vscode/
+
+# Gradle wrapper (optional – keep if you want to version the wrapper jar)
+!gradle-wrapper.jar
+
+# Kotlin
+.kotlin/
+
+# Navigation editor / safeargs
+**/navigation/nav_graph.xml
+
+# Test coverage
+**/build/reports/
+**/build/test-results/
+**/build/jacoco/
+
+# Keystore (explicit)
+*.pem
+*.pkcs12
+
+# User-specific files
+*.hprof

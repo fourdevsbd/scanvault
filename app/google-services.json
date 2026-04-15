@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "757947828369",
+    "project_id": "scan-vault-bd",
+    "storage_bucket": "scan-vault-bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:757947828369:android:cacf0fc90a498f8208d730",
+        "android_client_info": {
+          "package_name": "com.fourdevs.scanvault"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBoSYrrjdUTCw4b3L9TmwM4BHMIh1nJKuY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
