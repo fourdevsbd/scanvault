@@ -17,8 +17,8 @@ class ProfileViewModel @Inject constructor(
     val darkMode = preferences.darkMode.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), false
     )
-    val ocrLanguage = preferences.ocrLanguage.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), "en"
+    val ocrScript = preferences.ocrScript.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), "latin"
     )
     val cloudSync = preferences.cloudSync.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), true
@@ -33,8 +33,8 @@ class ProfileViewModel @Inject constructor(
     fun setDarkMode(enabled: Boolean) = viewModelScope.launch {
         preferences.setDarkMode(enabled)
     }
-    fun setLanguage(language: String) = viewModelScope.launch {
-        preferences.setOcrLanguage(language)
+    fun setOcrScript(script: String) = viewModelScope.launch {
+        preferences.setOcrScript(script)
     }
     fun setCloudSync(enabled: Boolean) = viewModelScope.launch {
         preferences.setCloudSync(enabled)

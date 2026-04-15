@@ -22,13 +22,13 @@ class PreferencesManager @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     val darkMode: Flow<Boolean> = preferenceFlow(DARK_MODE, false)
-    val ocrLanguage: Flow<String> = preferenceFlow(OCR_LANGUAGE, "en")
+    val ocrScript: Flow<String> = preferenceFlow(OCR_SCRIPT, "latin")
     val cloudSync: Flow<Boolean> = preferenceFlow(CLOUD_SYNC, true)
     val notificationsEnabled: Flow<Boolean> = preferenceFlow(NOTIFICATIONS_ENABLED, true)
     val lastSyncTime: Flow<Long> = preferenceFlow(LAST_SYNC_TIME, 0L)
 
     suspend fun setDarkMode(enabled: Boolean) = writePref(DARK_MODE, enabled)
-    suspend fun setOcrLanguage(language: String) = writePref(OCR_LANGUAGE, language)
+    suspend fun setOcrScript(script: String) = writePref(OCR_SCRIPT, script)
     suspend fun setCloudSync(enabled: Boolean) = writePref(CLOUD_SYNC, enabled)
     suspend fun setNotificationsEnabled(enabled: Boolean) = writePref(NOTIFICATIONS_ENABLED, enabled)
     suspend fun setLastSyncTime(time: Long) = writePref(LAST_SYNC_TIME, time)
@@ -44,7 +44,7 @@ class PreferencesManager @Inject constructor(
 
     private companion object {
         val DARK_MODE = booleanPreferencesKey("dark_mode")
-        val OCR_LANGUAGE = stringPreferencesKey("ocr_language")
+        val OCR_SCRIPT = stringPreferencesKey("ocr_script")
         val CLOUD_SYNC = booleanPreferencesKey("cloud_sync")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val LAST_SYNC_TIME = longPreferencesKey("last_sync_time")

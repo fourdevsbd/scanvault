@@ -350,39 +350,38 @@ private fun LiveScannerView(
             onClick = {
                 val capture = imageCapture
                 if (capture == null || !isActive.get()) return@FloatingActionButton
+
+                // 1. Trigger the loading UI
                 onCapture()
 
-                val outputFile = File.createTempFile("scan_", ".jpg", context.cacheDir)
-                val outputOptions = ImageCapture.OutputFileOptions.Builder(outputFile).build()
-
-                try {
-                    capture.takePicture(
-                        outputOptions,
-                        mainExecutor,
-                        object : ImageCapture.OnImageSavedCallback {
-                            override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                                if (!isActive.get()) return
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    val bitmap = BitmapFactory.decodeFile(outputFile.absolutePath)
-                                    if (bitmap != null) {
-                                        val crop = detectedRect.toCropRect(bitmap.width, bitmap.height)
-                                        withContext(Dispatchers.Main) {
-                                            if (isActive.get()) {
-                                                onImageCaptured(bitmap, crop)
-                                            }
-                                        }
-                                    }
-                                }
+                // 2. Use in-memory capture (OnImageCapturedCallback) instead of file I/O
+                capture.takePicture(
+                    mainExecutor,
+                    object : ImageCapture.OnImageCapturedCallback() {
+                        override fun onCaptureSuccess(imageProxy: ImageProxy) {
+                            if (!isActive.get()) {
+                                imageProxy.close()
+                                return
                             }
 
-                            override fun onError(exception: ImageCaptureException) {
-                                Timber.tag("ScannerScreen").e(exception, "Capture failed")
+                            try {
+                                // toBitmap() automatically parses EXIF and applies the correct rotation
+                                val bitmap = imageProxy.toBitmap()
+                                val crop = detectedRect.toCropRect(bitmap.width, bitmap.height)
+
+                                // Pass directly to ViewModel (ViewModel handles its own coroutines)
+                                onImageCaptured(bitmap, crop)
+                            } finally {
+                                // Always close the proxy to free up memory
+                                imageProxy.close()
                             }
                         }
-                    )
-                } catch (e: Exception) {
-                    Timber.e(e, "Failed to start capture")
-                }
+
+                        override fun onError(exception: ImageCaptureException) {
+                            Timber.tag("ScannerScreen").e(exception, "Capture failed")
+                        }
+                    }
+                )
             },
             modifier = Modifier
                 .align(Alignment.BottomCenter)

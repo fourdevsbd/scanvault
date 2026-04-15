@@ -8,12 +8,19 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fourdevs.scanvault.core.model.Document
 import com.fourdevs.scanvault.core.util.AppResult
+import com.fourdevs.scanvault.data.preferences.PreferencesManager
 import com.fourdevs.scanvault.domain.repository.DocumentRepository
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
+import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,9 +62,8 @@ sealed interface ScannerUiState {
 class ScannerViewModel @Inject constructor(
     application: Application,
     private val documentRepository: DocumentRepository,
+    private val preferencesManager: PreferencesManager
 ) : AndroidViewModel(application) {
-
-    private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
     private val _uiState = MutableStateFlow<ScannerUiState>(ScannerUiState.LivePreview)
     val uiState: StateFlow<ScannerUiState> = _uiState.asStateFlow()
@@ -171,7 +177,21 @@ class ScannerViewModel @Inject constructor(
         _uiState.value = ScannerUiState.LivePreview
     }
 
+    private suspend fun getRecognizerForScript(script: String): TextRecognizer {
+        return withContext(Dispatchers.IO) {
+            when (script) {
+                "chinese" -> TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+                "devanagari" -> TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build())
+                "japanese" -> TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+                "korean" -> TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
+                else -> TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) // Latin
+            }
+        }
+    }
+
     private suspend fun runOcr(bitmap: Bitmap): String {
+        val script = preferencesManager.ocrScript.first()
+        val recognizer = getRecognizerForScript(script)
         val scaled = bitmap.scale(
             (bitmap.width * 0.8f).toInt().coerceAtLeast(1),
             (bitmap.height * 0.8f).toInt().coerceAtLeast(1),

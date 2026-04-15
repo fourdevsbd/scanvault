@@ -124,6 +124,10 @@ dependencies {
 
     // ML Kit
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.recognition.chinese)
+    implementation(libs.mlkit.text.recognition.devanagari)
+    implementation(libs.mlkit.text.recognition.japanese)
+    implementation(libs.mlkit.text.recognition.korean)
 
     // Firebase
     implementation(platform(libs.firebase.bom))
@@ -147,7 +151,4 @@ dependencies {
     implementation(libs.androidx.viewfinder.view)
     implementation(libs.androidx.viewfinder.core)
     implementation(libs.androidx.viewfinder.compose)
-
-
-
 }

@@ -1,18 +1,21 @@
 package com.fourdevs.scanvault.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fourdevs.scanvault.core.ocr.OcrScript
 import com.fourdevs.scanvault.ui.components.*
 import com.fourdevs.scanvault.viewmodel.ProfileViewModel
 
@@ -25,7 +28,11 @@ fun ProfileScreen(
     val darkMode by viewModel.darkMode.collectAsStateWithLifecycle()
     val cloudSync by viewModel.cloudSync.collectAsStateWithLifecycle()
     val notifications by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+    val ocrScript by viewModel.ocrScript.collectAsStateWithLifecycle()
+    val selectedScript = OcrScript.fromValue(ocrScript)
     val haptic = LocalHapticFeedback.current
+
+    var showScriptDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -113,6 +120,51 @@ fun ProfileScreen(
                     }
                 )
             }
+            item {
+                SettingRow(
+                    title = "OCR Language",
+                    subtitle = selectedScript.displayName,
+                    icon = Icons.Default.Language,
+                    onClick = { showScriptDialog = true }
+                )
+            }
         }
+    }
+
+    if (showScriptDialog) {
+        AlertDialog(
+            onDismissRequest = { showScriptDialog = false },
+            title = { Text("Select OCR Script") },
+            text = {
+                Column {
+                    OcrScript.entries.forEach { script ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    viewModel.setOcrScript(script.value)
+                                    showScriptDialog = false
+                                }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = (script == selectedScript),
+                                onClick = {
+                                    viewModel.setOcrScript(script.value)
+                                    showScriptDialog = false
+                                }
+                            )
+                            Text(script.displayName, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showScriptDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
