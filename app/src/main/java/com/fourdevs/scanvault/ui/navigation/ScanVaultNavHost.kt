@@ -2,75 +2,72 @@ package com.fourdevs.scanvault.ui.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.fourdevs.scanvault.ui.screens.DocumentsScreen
-import com.fourdevs.scanvault.ui.screens.HomeScreen
-import com.fourdevs.scanvault.ui.screens.ProfileScreen
-import com.fourdevs.scanvault.ui.screens.ScannerScreen
-import com.fourdevs.scanvault.viewmodel.DocumentsViewModel
-import com.fourdevs.scanvault.viewmodel.HomeViewModel
-import com.fourdevs.scanvault.viewmodel.ProfileViewModel
-import com.fourdevs.scanvault.viewmodel.ScannerViewModel
+import com.fourdevs.scanvault.ui.screens.*
 
 @Composable
 fun ScanVaultNavHost() {
     val navController = rememberNavController()
-    val entry = navController.currentBackStackEntryAsState().value
+    val entry by navController.currentBackStackEntryAsState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            NavigationBar {
+            NavigationBar(tonalElevation = 10.dp) {
                 bottomNavItems.forEach { destination ->
                     NavigationBarItem(
                         selected = entry?.destination?.route == destination.route,
                         onClick = {
                             navController.navigate(destination.route) {
                                 popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                launchSingleTop = true
                                 restoreState = true
+                                launchSingleTop = true
                             }
                         },
                         icon = { Icon(destination.icon, destination.title) },
-                        label = { Text(destination.title) },
+                        label = { Text(destination.title) }
                     )
                 }
             }
-        },
-    ) { padding ->
+        }
+    ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = NavDestination.Home.route,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize()
         ) {
             composable(
-                route = NavDestination.Home.route,
+                NavDestination.Home.route,
                 enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
-                exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) },
+                exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) }
             ) {
-                HomeScreen(padding, hiltViewModel<HomeViewModel>())
+                HomeScreen(paddingValues = innerPadding)
             }
-            composable(route = NavDestination.Scanner.route) {
-                ScannerScreen(padding, hiltViewModel<ScannerViewModel>())
+            composable(NavDestination.Scanner.route) {
+                ScannerScreen(paddingValues = innerPadding)
             }
-            composable(route = NavDestination.Documents.route) {
-                DocumentsScreen(padding, hiltViewModel<DocumentsViewModel>())
+            composable(NavDestination.Documents.route) {
+                DocumentsScreen(paddingValues = innerPadding)
             }
-            composable(route = NavDestination.Profile.route) {
-                ProfileScreen(padding, hiltViewModel<ProfileViewModel>())
+            composable(NavDestination.Profile.route) {
+                ProfileScreen(paddingValues = innerPadding)
+            }
+            composable(NavDestination.Trash.route) {
+                TrashScreen(paddingValues = innerPadding)
             }
         }
     }

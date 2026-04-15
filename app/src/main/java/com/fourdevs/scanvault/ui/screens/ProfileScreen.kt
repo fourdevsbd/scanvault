@@ -1,33 +1,118 @@
 package com.fourdevs.scanvault.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fourdevs.scanvault.ui.components.*
 import com.fourdevs.scanvault.viewmodel.ProfileViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(padding: PaddingValues, viewModel: ProfileViewModel) {
+fun ProfileScreen(
+    paddingValues: PaddingValues,
+    viewModel: ProfileViewModel = hiltViewModel()
+) {
     val darkMode by viewModel.darkMode.collectAsStateWithLifecycle()
     val cloudSync by viewModel.cloudSync.collectAsStateWithLifecycle()
+    val notifications by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+    val haptic = LocalHapticFeedback.current
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        Text("Settings")
-        Text("Dark mode")
-        Switch(checked = darkMode, onCheckedChange = viewModel::setDarkMode)
-        Text("Cloud Sync")
-        Switch(checked = cloudSync, onCheckedChange = viewModel::setCloudSync)
-        Text("OCR language: ${viewModel.ocrLanguage.collectAsStateWithLifecycle().value}")
+        TopAppBar(
+            title = { Text("Profile & Settings") },
+            navigationIcon = {
+                IconButton(onClick = { /* nothing */ }) {
+                    Icon(Icons.Default.Person, contentDescription = null)
+                }
+            },
+            actions = {
+                IconButton(onClick = { /* help */ }) {
+                    Icon(Icons.Default.Help, contentDescription = "Help")
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        )
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = paddingValues.calculateBottomPadding()
+                ),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                GlassCard(
+                    title = "Settings",
+                    subtitle = "Customize your ScanVault experience"
+                ) {}
+            }
+            item {
+                SettingRow(
+                    title = "Dark Mode",
+                    subtitle = "Use dark theme",
+                    icon = Icons.Default.DarkMode,
+                    trailing = {
+                        Switch(
+                            checked = darkMode,
+                            onCheckedChange = {
+                                viewModel.setDarkMode(it)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                        )
+                    }
+                )
+            }
+            item {
+                SettingRow(
+                    title = "Cloud Sync",
+                    subtitle = "Backup documents automatically",
+                    icon = Icons.Default.CloudSync,
+                    trailing = {
+                        Switch(
+                            checked = cloudSync,
+                            onCheckedChange = {
+                                viewModel.setCloudSync(it)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                        )
+                    }
+                )
+            }
+            item {
+                SettingRow(
+                    title = "Notifications",
+                    subtitle = "Sync and reminder alerts",
+                    icon = Icons.Default.Notifications,
+                    trailing = {
+                        Switch(
+                            checked = notifications,
+                            onCheckedChange = {
+                                viewModel.setNotificationsEnabled(it)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                        )
+                    }
+                )
+            }
+        }
     }
 }

@@ -8,12 +8,13 @@ import androidx.lifecycle.viewModelScope
 import com.fourdevs.scanvault.core.model.Document
 import com.fourdevs.scanvault.domain.repository.DocumentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.io.File
-import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.File
+import javax.inject.Inject
 
 data class StorageStats(
     val totalMb: Long,
@@ -22,9 +23,13 @@ data class StorageStats(
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
+
     data class Success(
         val recent: List<Document>,
         val storageStats: StorageStats,
+        val weeklyScanCount: Int,
+        val totalWordsExtracted: Int,
+        val syncStatus: String
     ) : HomeUiState
 
     data class Error(val message: String) : HomeUiState
@@ -35,8 +40,11 @@ class HomeViewModel @Inject constructor(
     application: Application,
     private val repository: DocumentRepository,
 ) : AndroidViewModel(application) {
+
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    private var observeJob: Job? = null
 
     init {
         observeData()
@@ -47,12 +55,34 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun observeData() {
-        viewModelScope.launch {
+        observeJob?.cancel()
+
+        observeJob = viewModelScope.launch {
             repository.observeDocuments().collect { documents ->
                 val stats = calculateStorage()
+
+                val weeklyScanCount = documents.count {
+                    it.createdAt >= System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
+                }
+
+                val totalWordsExtracted = documents.sumOf {
+                    it.ocrText
+                        .trim()
+                        .split(Regex("\\s+"))
+                        .filter { word -> word.isNotBlank() }
+                        .size
+                }
+
+                val syncStatus =
+                    if (documents.any { !it.isSynced }) "Sync pending"
+                    else "Up to date"
+
                 _uiState.value = HomeUiState.Success(
                     recent = documents.sortedByDescending { it.createdAt }.take(8),
                     storageStats = stats,
+                    weeklyScanCount = weeklyScanCount,
+                    totalWordsExtracted = totalWordsExtracted,
+                    syncStatus = syncStatus
                 )
             }
         }
@@ -65,10 +95,9 @@ class HomeViewModel @Inject constructor(
 
         val appUsedBytes = appDocDir.directorySize() + appDocCacheDir.directorySize()
         val stat = StatFs(Environment.getDataDirectory().path)
-        val totalBytes = stat.totalBytes
 
         return StorageStats(
-            totalMb = totalBytes.bytesToMb(),
+            totalMb = stat.totalBytes.bytesToMb(),
             appUsedMb = appUsedBytes.bytesToMb(),
         )
     }

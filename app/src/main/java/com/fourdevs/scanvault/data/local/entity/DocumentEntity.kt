@@ -19,4 +19,10 @@ data class DocumentEntity(
     val tags: String,
     val category: String,
     val isTrashed: Boolean,
+
+    // NEW: Conflict resolution & sync improvements
+    val lastModified: Long = System.currentTimeMillis(),
+    val syncVersion: Int = 1,
+    val remoteId: String? = null,       // Firestore doc ID if different from local id
+    val deletedAt: Long? = null         // soft-delete timestamp for trash auto-cleanup
 )

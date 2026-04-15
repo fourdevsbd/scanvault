@@ -12,4 +12,9 @@ interface DocumentRepository {
     suspend fun insert(document: Document): AppResult<Unit>
     suspend fun update(document: Document): AppResult<Unit>
     suspend fun delete(document: Document): AppResult<Unit>
+
+    // Trash support
+    suspend fun moveToTrash(id: String): AppResult<Unit>
+    suspend fun restoreFromTrash(id: String): AppResult<Unit>
+    fun observeTrash(): Flow<List<Document>>
 }

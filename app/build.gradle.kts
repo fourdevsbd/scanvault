@@ -17,6 +17,7 @@ android {
     defaultConfig {
         applicationId = "com.fourdevs.scanvault"
         minSdk = 26
+        //noinspection OldTargetApi
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -84,7 +85,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     // Navigation
-    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.work)
 
     // Room
     implementation(libs.androidx.room.runtime)
@@ -97,6 +98,8 @@ dependencies {
     // Coroutines / Serialization
     implementation(libs.org.kotlinx.coroutines.android)
     implementation(libs.org.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.play.services)
+
 
     // Hilt
     implementation(libs.androidx.hilt.navigation.compose)
@@ -112,19 +115,39 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
 
+    // If you want to additionally use the CameraX VideoCapture library
+    implementation(libs.androidx.camera.video)
+    // If you want to additionally add CameraX ML Kit Vision Integration
+    implementation(libs.androidx.camera.mlkit.vision)
+    // If you want to additionally use the CameraX Extensions library
+    implementation(libs.androidx.camera.extensions1)
+
     // ML Kit
     implementation(libs.mlkit.text.recognition)
 
     // Firebase
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth.ktx)
-    implementation(libs.firebase.firestore.ktx)
-    implementation(libs.firebase.storage.ktx)
-    implementation(libs.firebase.analytics.ktx)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.storage)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.messaging)
+
 
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
 
     // Biometric
     implementation(libs.androidx.biometric)
+
+    //Timber
+    implementation(libs.timber)
+
+    // Use to implement camera viewfinders
+    implementation(libs.androidx.viewfinder.view)
+    implementation(libs.androidx.viewfinder.core)
+    implementation(libs.androidx.viewfinder.compose)
+
+
+
 }

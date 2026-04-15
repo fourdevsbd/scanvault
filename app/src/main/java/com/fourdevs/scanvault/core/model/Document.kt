@@ -17,6 +17,10 @@ data class Document(
     val tags: List<String>,
     val category: String,
     val isTrashed: Boolean,
+    val lastModified: Long,
+    val syncVersion: Int,
+    val remoteId: String?,
+    val deletedAt: Long?
 )
 
 fun DocumentEntity.toDomain() = Document(
@@ -34,6 +38,10 @@ fun DocumentEntity.toDomain() = Document(
     tags = tags.split(",").filter { it.isNotBlank() },
     category = category,
     isTrashed = isTrashed,
+    lastModified = lastModified,
+    syncVersion = syncVersion,
+    remoteId = remoteId,
+    deletedAt = deletedAt
 )
 
 fun Document.toEntity() = DocumentEntity(
@@ -51,4 +59,8 @@ fun Document.toEntity() = DocumentEntity(
     tags = tags.joinToString(","),
     category = category,
     isTrashed = isTrashed,
+    lastModified = lastModified,
+    syncVersion = syncVersion,
+    remoteId = remoteId,
+    deletedAt = deletedAt
 )
